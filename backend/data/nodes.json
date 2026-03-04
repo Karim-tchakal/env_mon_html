@@ -1,74 +1,10 @@
 [
   {
-    "id": 1,
-    "name": "Station A",
-    "lat": 36.752887,
-    "lng": 3.042048,
-    "status": "predicting fire",
-    "icon": "\ud83d\udd25"
-  },
-  {
-    "id": 2,
-    "name": "Station B",
-    "lat": 36.753887,
-    "lng": 3.052048,
-    "status": "fire!!!",
-    "icon": "\ud83d\udea8"
-  },
-  {
-    "id": 3,
-    "name": "Station C",
-    "lat": 36.754887,
-    "lng": 3.062048,
+    "id": 15,
+    "name": "new1",
+    "lat": 36.75,
+    "lng": 3.0,
     "status": "alert",
     "icon": "\u26a0\ufe0f"
-  },
-  {
-    "id": 4,
-    "name": "Station D",
-    "lat": 36.755887,
-    "lng": 3.072048,
-    "status": "warning",
-    "icon": "\u26a1"
-  },
-  {
-    "id": 5,
-    "name": "Station E",
-    "lat": 36.756887,
-    "lng": 3.082048,
-    "status": "incident",
-    "icon": "\u2757"
-  },
-  {
-    "id": 10,
-    "name": "mitidja plain",
-    "lat": 36.5,
-    "lng": 2.9,
-    "status": "normal",
-    "icon": "\u2705"
-  },
-  {
-    "id": 11,
-    "name": "stat2",
-    "lat": 36.500146,
-    "lng": 2.900525,
-    "status": "normal",
-    "icon": "\u2705"
-  },
-  {
-    "id": 12,
-    "name": "h",
-    "lat": 36.50056,
-    "lng": 2.899785,
-    "status": "incident",
-    "icon": "\u2757"
-  },
-  {
-    "id": 13,
-    "name": "mitidja plain",
-    "lat": 36.500625,
-    "lng": 2.900407,
-    "status": "normal",
-    "icon": "\u2705"
   }
 ]

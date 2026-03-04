@@ -33,8 +33,8 @@
     <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⬡ Dashboard</a>
 
     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Monitoring</p>
-    <a href="/alerts"  class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
-    <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
+    <a href="/sense_dashboard"  class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
+    <a href="/sense_dashboard" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
     <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] bg-blue-50 text-blue-600 font-medium">📡 Sensors</a>
     <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📊 Reports</a>
 
@@ -62,9 +62,6 @@
     <div class="flex items-center gap-3">
       <select id="areaFilter" class="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-700 focus:outline-none focus:border-blue-400 bg-white shadow-sm">
         <option value="">📍 All Areas</option>
-        <option value="Mitidja Plain">Mitidja Plain</option>
-        <option value="Atlas Foothills">Atlas Foothills</option>
-        <option value="Coastal Zone">Coastal Zone</option>
       </select>
       <img src="https://i.pravatar.cc/32" class="w-8 h-8 rounded-full border border-gray-200">
     </div>
@@ -95,11 +92,33 @@
 </div>
 
 <script>
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = '/api';
 const REFRESH_INTERVAL = 2000;
 const POINTS_PER_WIDTH = 10;
 
 let activeArea = "";
+let settingsCache = null;
+
+async function fetchSettings() {
+  try {
+    settingsCache = await fetch(`${API_BASE}/settings`).then(r => r.json());
+  } catch(e) {}
+}
+
+function getGraphColor(value, type) {
+  if (!settingsCache || !settingsCache.thresholds[type]) return '#3b82f6';
+  const t = settingsCache.thresholds[type];
+  
+  if (type === 'moisture') {
+      if (value <= t.alert) return '#ef4444'; // Red
+      if (value <= t.warning) return '#eab308'; // Yellow
+      return '#3b82f6'; // Blue
+  } else {
+      if (value >= t.alert) return '#ef4444'; // Red
+      if (value >= t.warning) return '#eab308'; // Yellow
+      return '#3b82f6'; // Blue
+  }
+}
 
 function createGraphHTML(sensor) {
   return `
@@ -129,9 +148,9 @@ function createGraphHTML(sensor) {
 function updateGraph(sensor) {
   const svg = document.getElementById(`svg-${sensor.id}`);
   const container = document.getElementById(`container-${sensor.id}`);
-  if (!svg || !sensor.readings) return;
+  if (!svg || !sensor.readings || !sensor.readings.length) return;
 
-  const width = sensor.readings.length * POINTS_PER_WIDTH;
+  const width = Math.max(sensor.readings.length * POINTS_PER_WIDTH, container.clientWidth);
   const height = container.clientHeight;
   svg.setAttribute('width', width);
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -151,7 +170,8 @@ function updateGraph(sensor) {
   const dPath = "M" + points.join(" L");
   const dFill = dPath + ` L${(sensor.readings.length - 1) * POINTS_PER_WIDTH},${height} L0,${height} Z`;
 
-  const color = sensor.type === 'temperature' ? '#ef4444' : (sensor.type === 'moisture' ? '#22c55e' : '#3b82f6');
+  const lastValue = sensor.readings[sensor.readings.length - 1];
+  const color = getGraphColor(lastValue, sensor.type);
   
   svg.querySelector('.graph-line').setAttribute('d', dPath);
   svg.querySelector('.graph-line').style.color = color;
@@ -160,6 +180,17 @@ function updateGraph(sensor) {
   
   container.scrollLeft = width;
   document.getElementById(`val-${sensor.id}`).innerText = `${sensor.current_value}${sensor.unit}`;
+  document.getElementById(`val-${sensor.id}`).style.color = color;
+}
+
+async function fetchAreas() {
+  try {
+    const nodes = await fetch(`${API_BASE}/nodes`).then(r => r.json());
+    const filter = document.getElementById('areaFilter');
+    const current = filter.value;
+    filter.innerHTML = '<option value="">📍 All Areas</option>' + 
+      nodes.map(n => `<option value="${n.name}" ${n.name === current ? 'selected' : ''}>${n.name}</option>`).join('');
+  } catch(e) {}
 }
 
 async function fetchData() {
@@ -167,7 +198,7 @@ async function fetchData() {
     const response = await fetch(`${API_BASE}/sensors?area=${activeArea}`);
     const data = await response.json();
     const grid = document.getElementById('graphGrid');
-    
+
     data.forEach(sensor => {
       if (!document.getElementById(`card-${sensor.id}`)) {
         grid.insertAdjacentHTML('beforeend', createGraphHTML(sensor));
@@ -176,15 +207,17 @@ async function fetchData() {
     });
     
     const body = document.getElementById('sensorTableBody');
-    body.innerHTML = data.map(s => `
+    body.innerHTML = data.map(s => {
+      const lastSync = s.timestamps && s.timestamps.length ? new Date(s.timestamps[s.timestamps.length-1]).toLocaleTimeString() : '---';
+      return `
       <tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
         <td class="px-5 py-4 font-bold text-gray-900">${s.node}</td>
         <td class="px-5 py-4 font-medium">${s.name}</td>
         <td class="px-5 py-4 uppercase text-[11px] font-mono">${s.type}</td>
-        <td class="px-5 py-4 font-bold text-blue-600">${s.current_value}${s.unit}</td>
-        <td class="px-5 py-4 text-gray-400 font-mono text-[11px]">${new Date(s.timestamps[s.timestamps.length-1]).toLocaleTimeString()}</td>
+        <td class="px-5 py-4 font-bold text-blue-600" style="color:${getGraphColor(s.current_value, s.type)}">${s.current_value}${s.unit}</td>
+        <td class="px-5 py-4 text-gray-400 font-mono text-[11px]">${lastSync}</td>
       </tr>
-    `).join('');
+    `}).join('');
   } catch(e) { console.error(e); }
 }
 
@@ -195,6 +228,10 @@ document.getElementById('areaFilter').onchange = (e) => {
   fetchData(); 
 };
 
+fetchAreas();
+fetchSettings();
+setInterval(fetchAreas, 10000);
+setInterval(fetchSettings, 30000);
 setInterval(fetchData, REFRESH_INTERVAL);
 fetchData();
 </script>
