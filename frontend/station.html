@@ -3,20 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Station - Hackathon</title>
+<title>Polaris - Station Monitor</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   body { font-family: 'DM Sans', sans-serif; }
+  * { scrollbar-width: none; -ms-overflow-style: none; }
+  *::-webkit-scrollbar { display: none; }
+  #sidebar { transition: width .25s ease, min-width .25s ease, opacity .2s ease; }
+  #sidebar.closed { width: 0 !important; min-width: 0 !important; opacity: 0; pointer-events: none; overflow: hidden; }
 </style>
 </head>
 <body class="flex h-screen bg-[#f4f5f7] text-gray-900 overflow-hidden">
-<div class="w-full h-full flex items-center justify-center">
-  <div class="text-center">
-    <h1 class="text-3xl font-bold mb-4">📍 Station Details</h1>
-    <p class="text-gray-500">Coming soon...</p>
-    <a href="/maps" class="mt-6 inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">← Back to Maps</a>
+
+<aside id="sidebar" class="w-56 min-w-[220px] bg-white border-r border-gray-200 flex flex-col shrink-0">
+  <div class="flex items-center gap-2 px-5 py-6 border-b border-gray-200">
+    <div class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></div>
+    <span class="text-[17px] font-semibold whitespace-nowrap">Polaris</span>
   </div>
+  <nav class="flex-1 p-2 overflow-y-auto">
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-3 pb-1">Overview</p>
+    <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 transition-colors">⬡ Dashboard</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Monitoring</p>
+    <a href="/alerts"  class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
+    <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] bg-blue-50 text-blue-600 font-medium">📡 Sensors</a>
+    <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 transition-colors">📊 Reports</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Explore</p>
+    <a href="/maps" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 transition-colors">🗺 Maps</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Intelligence</p>
+    <a href="/ai" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 transition-colors">🤖 AI Assistant</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">System</p>
+    <a href="/admin"    class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚙ Administration</a>
+    <a href="/settings" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 transition-colors">🔧 Settings</a>
+  </nav>
+  <div class="p-2 border-t border-gray-200">
+    <a href="/logout" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium text-red-500 hover:bg-red-50 transition-colors">↩ Logout</a>
+  </div>
+</aside>
+
+<div class="flex-1 flex flex-col overflow-hidden">
+  <header class="flex items-center justify-between px-5 py-3.5 bg-white border-b border-gray-200 shrink-0">
+    <div class="flex items-center gap-3">
+      <button id="sidebarToggle" class="w-9 h-9 bg-white border border-gray-200 rounded-xl flex items-center justify-center text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors cursor-pointer shrink-0">☰</button>
+      <div>
+        <h2 id="welcome-text" class="text-[15px] font-semibold text-gray-900">Station Monitor</h2>
+        <p id="station-subtitle" class="text-[12px] text-gray-400 mt-0.5">Fetching location details...</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <input type="text" placeholder="Search…" class="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-700 placeholder-gray-400 focus:outline-none focus:border-blue-400 w-44">
+      <img id="user-avatar" src="https://i.pravatar.cc/32" class="w-8 h-8 rounded-full border border-gray-200">
+    </div>
+  </header>
+
+  <div class="px-5 py-2 bg-white border-b border-gray-100 shrink-0">
+    <div class="flex items-center justify-between mb-1">
+      <span id="cal-title" class="text-[12px] font-semibold text-gray-700"></span>
+    </div>
+    <div id="cal-strip" class="flex overflow-x-auto w-full pb-1"></div>
+  </div>
+
+  <main class="flex-1 overflow-auto p-5">
+    <div id="sensor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      </div>
+    
+    <div class="mt-8 bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 flex justify-between items-center">
+            <h3 class="text-[13px] font-semibold text-gray-700">Detailed Sensor Metrics</h3>
+            <span class="text-[10px] text-blue-500 font-bold animate-pulse">LIVE REFRESH: 2S</span>
+        </div>
+        <table class="min-w-full text-left text-[13px]">
+            <thead>
+                <tr class="bg-gray-50 text-gray-400 font-semibold uppercase text-[10px]">
+                    <th class="px-5 py-3">Sensor Name</th>
+                    <th class="px-5 py-3">Latest Value</th>
+                    <th class="px-5 py-3">Battery</th>
+                    <th class="px-5 py-3">Status</th>
+                </tr>
+            </thead>
+            <tbody id="metrics-body" class="text-gray-600"></tbody>
+        </table>
+    </div>
+  </main>
 </div>
+
+<script>
+const stationId = window.location.pathname.split('/').pop();
+let charts = {};
+
+// --- PREDEFINED SENSOR BLOCK CONFIGS ---
+const SENSOR_TEMPLATES = {
+    "temperature": { color: "#3b82f6", icon: "🌡️", unit: "°C" },
+    "humidity":    { color: "#10b981", icon: "💧", unit: "%" },
+    "co2":         { color: "#f59e0b", icon: "☁️", unit: "ppm" },
+    "smoke":       { color: "#ef4444", icon: "🔥", unit: "idx" },
+    "pm25":        { color: "#8b5cf6", icon: "🌫️", unit: "µg/m³" }
+};
+
+function createSensorBlock(sensor) {
+    const config = SENSOR_TEMPLATES[sensor.type] || { color: "#6b7280", icon: "📊", unit: "" };
+    const lastVal = sensor.readings?.length ? sensor.readings[sensor.readings.length - 1] : "N/A";
+    
+    return `
+    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm" id="sensor-card-${sensor.id}">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">${sensor.type}</span>
+                <h3 class="text-[18px] font-bold text-gray-800">${sensor.name || sensor.type}</h3>
+            </div>
+            <span class="text-2xl">${config.icon}</span>
+        </div>
+        <div class="flex items-end gap-2 mb-4">
+            <span class="text-3xl font-bold sensor-value" style="color: ${config.color}">${lastVal}</span>
+            <span class="text-sm font-medium text-gray-400 mb-1">${config.unit}</span>
+        </div>
+        <div class="h-32">
+            <canvas id="chart-${sensor.id}"></canvas>
+        </div>
+    </div>`;
+}
+
+async function loadData() {
+    try {
+        const res = await fetch(`/api/station/${stationId}`);
+        const data = await res.json();
+        
+        document.getElementById('station-subtitle').textContent = `Location: ${data.info.name} • Status: ${data.info.status}`;
+        
+        const grid = document.getElementById('sensor-grid');
+        const table = document.getElementById('metrics-body');
+        
+        // Initial setup or structural check
+        if (grid.children.length !== data.sensors.length) {
+            grid.innerHTML = "";
+            data.sensors.forEach(s => grid.innerHTML += createSensorBlock(s));
+        }
+
+        table.innerHTML = "";
+
+        data.sensors.forEach(s => {
+            const config = SENSOR_TEMPLATES[s.type] || { color: "#6b7280" };
+            const lastVal = s.readings?.length ? s.readings[s.readings.length - 1] : "—";
+            
+            // Update value in card
+            const cardValue = document.querySelector(`#sensor-card-${s.id} .sensor-value`);
+            if (cardValue) cardValue.textContent = lastVal;
+
+            // Update Table
+            table.innerHTML += `
+                <tr class="border-t border-gray-100 hover:bg-gray-50">
+                    <td class="px-5 py-3 font-medium text-gray-800">${s.name || s.type}</td>
+                    <td class="px-5 py-3 font-mono">${lastVal}</td>
+                    <td class="px-5 py-3">${s.battery || '100'}%</td>
+                    <td class="px-5 py-3">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${s.status === 'online' ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}">
+                            ${s.status}
+                        </span>
+                    </td>
+                </tr>`;
+
+            // Update or Init Charts
+            const chartLabels = s.timestamps?.map(t => t.split('T')[1].slice(0,5)) || [];
+            const chartData = s.readings || [];
+
+            if (charts[s.id]) {
+                charts[s.id].data.labels = chartLabels;
+                charts[s.id].data.datasets[0].data = chartData;
+                charts[s.id].update('none'); // Update without animation for performance
+            } else {
+                const canvas = document.getElementById(`chart-${s.id}`);
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    charts[s.id] = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: chartLabels,
+                            datasets: [{
+                                data: chartData,
+                                borderColor: config.color,
+                                borderWidth: 2,
+                                fill: true,
+                                backgroundColor: config.color + '10',
+                                tension: 0.4,
+                                pointRadius: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            animation: false,
+                            scales: {
+                                x: { display: false },
+                                y: { display: true, grid: { color: '#f3f4f6' }, ticks: { font: { size: 9 } } }
+                            }
+                        }
+                    });
+                }
+            }
+        });
+
+    } catch(e) { console.error("Error loading station:", e); }
+}
+
+// Sidebar Toggle Mirror
+document.getElementById('sidebarToggle').onclick = () =>
+  document.getElementById('sidebar').classList.toggle('closed');
+
+// Basic Calendar Strip Render
+function renderCal() {
+    const strip = document.getElementById('cal-strip');
+    const today = new Date();
+    document.getElementById('cal-title').textContent = today.toLocaleDateString('default', {weekday:'long', month:'long', day:'numeric'});
+    strip.innerHTML = "";
+    for(let i=-10; i<5; i++) {
+        const d = new Date(); d.setDate(d.getDate() + i);
+        const isToday = i === 0;
+        strip.innerHTML += `
+            <div class="flex-shrink-0 w-10 text-center">
+                <div class="text-[10px] text-gray-400 mb-1">${d.toLocaleDateString('default', {weekday:'short'})[0]}</div>
+                <div class="w-7 h-7 mx-auto flex items-center justify-center rounded-full text-[11px] ${isToday ? 'bg-blue-600 text-white font-bold' : 'text-gray-700'}">${d.getDate()}</div>
+            </div>`;
+    }
+}
+
+// Initial Load
+loadData();
+renderCal();
+
+// Set Refresh Interval to 2 Seconds (2000ms)
+setInterval(loadData, 2000);
+</script>
 </body>
 </html>

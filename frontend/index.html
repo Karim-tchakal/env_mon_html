@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hackathon Dashboard</title>
+<title>Polaris Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -17,19 +17,18 @@
 </head>
 <body class="flex h-screen bg-[#f4f5f7] text-gray-900 overflow-hidden">
 
-<!-- Sidebar -->
 <aside id="sidebar" class="w-56 min-w-[220px] bg-white border-r border-gray-200 flex flex-col shrink-0">
   <div class="flex items-center gap-2 px-5 py-6 border-b border-gray-200">
     <div class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></div>
-    <span class="text-[17px] font-semibold whitespace-nowrap">Hackathon</span>
+    <span class="text-[17px] font-semibold whitespace-nowrap">Polaris</span>
   </div>
   <nav class="flex-1 p-2 overflow-y-auto">
     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-3 pb-1">Overview</p>
     <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] bg-blue-50 text-blue-600 font-medium">⬡ Dashboard</a>
 
     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Monitoring</p>
-    <a href="/alerts" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
-    <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
+    <a href="/alerts"  class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
+    <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
     <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📡 Sensors</a>
     <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📊 Reports</a>
 
@@ -40,7 +39,7 @@
     <a href="/ai" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🤖 AI Assistant</a>
 
     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">System</p>
-    <a href="/admin" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚙ Administration</a>
+    <a href="/admin"    class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚙ Administration</a>
     <a href="/settings" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔧 Settings</a>
   </nav>
   <div class="p-2 border-t border-gray-200">
@@ -48,10 +47,8 @@
   </div>
 </aside>
 
-<!-- Main content -->
 <div class="flex-1 flex flex-col overflow-hidden">
 
-  <!-- Top bar -->
   <header class="flex items-center justify-between px-5 py-3.5 bg-white border-b border-gray-200 shrink-0">
     <div class="flex items-center gap-3">
       <button id="sidebarToggle" class="w-9 h-9 bg-white border border-gray-200 rounded-xl flex items-center justify-center text-gray-600 hover:border-blue-400 hover:text-blue-600 transition-colors cursor-pointer shrink-0">☰</button>
@@ -74,25 +71,21 @@
     </div>
   </header>
 
-  <!-- Calendar strip -->
-  <div class="px-5 pt-3 pb-2 bg-white border-b border-gray-100 shrink-0">
-    <div class="flex items-center justify-between mb-2">
-      <span id="cal-title" class="text-[13px] font-semibold text-gray-700"></span>
+  <div class="px-5 py-2 bg-white border-b border-gray-100 shrink-0">
+    <div class="flex items-center justify-between mb-1">
+      <span id="cal-title" class="text-[12px] font-semibold text-gray-700"></span>
       <div class="flex items-center gap-2">
-        <span id="cal-range-label" class="hidden text-[11px] font-medium text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-lg"></span>
+        <span id="cal-range-label" class="hidden text-[11px] font-medium text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-lg"></span>
         <button id="cal-clear" class="hidden text-[11px] text-gray-400 hover:text-gray-600 cursor-pointer px-1.5 py-0.5 rounded hover:bg-gray-100 transition-colors">✕ Reset</button>
       </div>
     </div>
     <div style="position:relative;">
-      <div id="cal-strip" class="flex overflow-x-auto w-full" style="padding-bottom:2px;margin-top:16px;"></div>
-      <!-- drag handles rendered inside strip by JS -->
+      <div id="cal-strip" class="flex overflow-x-auto w-full" style="padding-bottom:4px;margin-top:12px;"></div>
     </div>
   </div>
 
-  <!-- Stats — 5 equal cols, full width -->
   <section id="stats-section" class="px-5 py-4 grid grid-cols-5 gap-3 shrink-0"></section>
 
-  <!-- Alerts table -->
   <section class="px-5 pb-5 flex-1 overflow-auto">
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
       <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
@@ -106,6 +99,7 @@
             <th class="px-5 py-3 text-left">Sensor</th>
             <th class="px-5 py-3 text-left">Status</th>
             <th class="px-5 py-3 text-left">Timestamp</th>
+            <th class="px-5 py-3 text-left">Area</th>
             <th class="px-5 py-3 text-left">Actions</th>
           </tr>
         </thead>
@@ -117,14 +111,13 @@
 </div>
 
 <script>
-// ── Constants ──────────────────────────────────────────────────────────────
-const STATUS_STYLES = {
-  red:    { bg:'bg-red-50',    text:'text-red-600',    dot:'bg-red-400'    },
-  orange: { bg:'bg-orange-50', text:'text-orange-600', dot:'bg-orange-400' },
-  yellow: { bg:'bg-yellow-50', text:'text-yellow-600', dot:'bg-yellow-400' },
-  blue:   { bg:'bg-blue-50',   text:'text-blue-600',   dot:'bg-blue-400'   },
-  green:  { bg:'bg-green-50',  text:'text-green-600',  dot:'bg-green-400'  },
-};
+// ─────────────────────────────────────────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Changed from localhost:8000 to relative path so it works on all browsers
+const API_BASE = '/api';
+
 const CARD_STYLE = {
   red:    { bg:'#fff1f2', border:'#fca5a5', accent:'#ef4444' },
   orange: { bg:'#fff7ed', border:'#fdba74', accent:'#f97316' },
@@ -132,31 +125,15 @@ const CARD_STYLE = {
   blue:   { bg:'#eff6ff', border:'#93c5fd', accent:'#3b82f6' },
   green:  { bg:'#f0fdf4', border:'#86efac', accent:'#16a34a' },
 };
+
 const STAT_META = {
-  'Alerts':         { icon:'🔔', sub:'Critical alerts in last 24h'   },
-  'Incidents':      { icon:'📋', sub:'Incidents reported this week'   },
-  'Warnings':       { icon:'⚠️',  sub:'Warnings requiring attention'  },
-  'Active Sensors': { icon:'📡', sub:'Sensors currently operating'    },
-  'Maps':           { icon:'🗺',  sub:'Active monitoring zones'        },
+  'Alerts':         { icon:'🔔', sub:'Critical alerts in last 24h'  },
+  'Incidents':      { icon:'📋', sub:'Incidents reported this week'  },
+  'Warnings':       { icon:'⚠️',  sub:'Warnings requiring attention' },
+  'Active Sensors': { icon:'📡', sub:'Sensors currently operating'   },
+  'Maps':           { icon:'🗺',  sub:'Active monitoring zones'       },
 };
-const DOT_HEX = { red:'#ef4444', orange:'#f97316', yellow:'#eab308', blue:'#3b82f6', green:'#22c55e' };
-const COLOR_RANK = ['red','orange','yellow','blue','green'];
 
-// ── Sidebar toggle ─────────────────────────────────────────────────────────
-document.getElementById('sidebarToggle').onclick = () =>
-  document.getElementById('sidebar').classList.toggle('closed');
-
-// ── User ───────────────────────────────────────────────────────────────────
-async function fetchUser() {
-  try {
-    const u = await fetch('http://localhost:8000/api/user').then(r=>r.json());
-    document.getElementById('welcome-text').textContent      = `Welcome, ${u.name}.`;
-    document.getElementById('last-alert-text').textContent   = `Last alert received ${u.last_alert}.`;
-    document.getElementById('user-avatar').src               = u.avatar;
-  } catch {}
-}
-
-// ── Stats ──────────────────────────────────────────────────────────────────
 const CARD_ROUTES = {
   'Alerts':         '/sense_dashboard',
   'Incidents':      '/sense_dashboard',
@@ -165,297 +142,337 @@ const CARD_ROUTES = {
   'Maps':           '/maps',
 };
 
+const STATUS_BADGE = [
+  { match: 'fire',     bg:'#fef2f2', text:'#dc2626', dot:'#ef4444' },
+  { match: 'incident', bg:'#fff7ed', text:'#c2410c', dot:'#f97316' },
+  { match: 'alert',    bg:'#fef2f2', text:'#dc2626', dot:'#ef4444' },
+  { match: 'warning',  bg:'#fefce8', text:'#a16207', dot:'#eab308' },
+  { match: 'normal',   bg:'#f0fdf4', text:'#15803d', dot:'#22c55e' },
+];
+
+function getBadge(alert) {
+  const colorMap = {
+    red:    { bg:'#fef2f2', text:'#dc2626', dot:'#ef4444' },
+    orange: { bg:'#fff7ed', text:'#c2410c', dot:'#f97316' },
+    yellow: { bg:'#fefce8', text:'#a16207', dot:'#eab308' },
+    blue:   { bg:'#eff6ff', text:'#1d4ed8', dot:'#3b82f6' },
+    green:  { bg:'#f0fdf4', text:'#15803d', dot:'#22c55e' },
+  };
+  if (alert.status_color && colorMap[alert.status_color]) return colorMap[alert.status_color];
+  const s = (alert.status || '').toLowerCase();
+  return STATUS_BADGE.find(b => s.includes(b.match)) || { bg:'#f1f5f9', text:'#475569', dot:'#94a3b8' };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATE LOGIC
+// ─────────────────────────────────────────────────────────────────────────────
+
+const TODAY     = new Date(); TODAY.setHours(0,0,0,0);
+const WIN_START = new Date(TODAY); WIN_START.setDate(WIN_START.getDate() - 60);
+const WIN_END   = new Date(TODAY); WIN_END.setDate(WIN_END.getDate() + 5);
+
+function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+function addDays(d, n)     { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+function localKey(d)       { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fmtShort(d)       { return d.toLocaleDateString('default', {month:'short', day:'numeric'}); }
+
+const TOTAL_DAYS = daysBetween(WIN_START, WIN_END) + 1;
+let selStart = addDays(TODAY, -10);
+let selEnd   = new Date(TODAY);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// UI ACTIONS
+// ─────────────────────────────────────────────────────────────────────────────
+
+document.getElementById('sidebarToggle').onclick = () =>
+  document.getElementById('sidebar').classList.toggle('closed');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATA FETCHING
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function fetchUser() {
+  try {
+    const u = await fetch(`${API_BASE}/user`).then(r => r.json());
+    document.getElementById('welcome-text').textContent    = `Welcome, ${u.name}.`;
+    document.getElementById('last-alert-text').textContent = `Last alert received ${u.last_alert}.`;
+    document.getElementById('user-avatar').src             = u.avatar;
+  } catch(e) {}
+}
+
 async function fetchStats() {
   try {
-    const stats = await fetch('http://localhost:8000/api/stats').then(r=>r.json());
+    const stats = await fetch(`${API_BASE}/stats`).then(r => r.json());
     document.getElementById('stats-section').innerHTML = stats.map(s => {
       const cs   = CARD_STYLE[s.color] || { bg:'#f9fafb', border:'#e5e7eb', accent:'#6b7280' };
       const meta = STAT_META[s.title]  || { icon:'📊', sub:'' };
       const href = CARD_ROUTES[s.title] || '/';
-      return `<a href="${href}" style="display:block;text-decoration:none;">
-        <div style="background:${cs.bg};border:1.5px solid ${cs.border};border-radius:14px;padding:16px 18px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(0,0,0,.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;">
-            <span style="font-size:13px;font-weight:600;color:#374151;">${s.title}</span>
-            <span style="font-size:19px;line-height:1;">${meta.icon}</span>
+      return `
+      <a href="${href}" class="block">
+        <div style="background:${cs.bg};border:1.5px solid ${cs.border};border-radius:14px;padding:16px 18px;height:120px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,box-shadow .15s;"
+          onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(0,0,0,.08)'"
+          onmouseout="this.style.transform='';this.style.boxShadow=''">
+          <div class="flex items-start justify-between">
+            <span class="text-[13px] font-semibold text-gray-700">${s.title}</span>
+            <span class="text-[19px] leading-none">${meta.icon}</span>
           </div>
           <div>
-            <div style="font-size:30px;font-weight:700;color:#111827;line-height:1;">${s.value}</div>
-            <div style="margin-top:5px;display:flex;align-items:center;justify-content:space-between;">
-              <span style="font-size:11px;font-weight:600;color:${cs.accent};">${s.change}</span>
-              <span style="font-size:10px;color:#9ca3af;">${meta.sub}</span>
+            <div class="text-[30px] font-bold text-gray-900 leading-none">${s.value}</div>
+            <div class="mt-[5px] flex items-center justify-between">
+              <span class="text-[11px] font-semibold" style="color:${cs.accent};">${s.change}</span>
+              <span class="text-[10px] text-gray-400">${meta.sub}</span>
             </div>
           </div>
         </div>
       </a>`;
     }).join('');
-  } catch {}
+  } catch(e) {}
 }
 
-// ── Alerts table ───────────────────────────────────────────────────────────
-let allAlerts = []; // Store all alerts for filtering
+// ─────────────────────────────────────────────────────────────────────────────
+// ALERTS & NODES
+// ─────────────────────────────────────────────────────────────────────────────
 
-function parseAlertDate(timestamp) {
-  // Handle ISO format (2026-02-27T09:43:00) and "27 Feb, 09:43 AM" format
-  let d = new Date(timestamp);
-  if (isNaN(d)) {
-    // Try to parse "27 Feb, 09:43 AM" format
-    const match = timestamp.match(/(\d+)\s+(\w+),\s+(\d+):(\d+)\s+(AM|PM)/);
-    if (match) {
-      const [, day, month, hour, min, ampm] = match;
-      let h = parseInt(hour);
-      if (ampm === 'PM' && h !== 12) h += 12;
-      if (ampm === 'AM' && h === 12) h = 0;
-      const months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
-      // Use UTC to avoid timezone shifts
-      d = new Date(Date.UTC(2026, months[month], parseInt(day), h, parseInt(min), 0));
-    }
-  }
-  return d;
+let allAlerts  = [];
+let nodesCache = [];
+
+function parseAlertDate(ts) {
+  if (!ts) return new Date(NaN);
+  let d = new Date(ts);
+  if (!isNaN(d)) return d;
+  return new Date(NaN);
 }
 
-function filterAlertsByDateRange(alerts, start, end) {
+function findNode(alert) {
+  const area = (alert.area || '').toLowerCase().trim();
+  if (!area) return null;
+  return nodesCache.find(n => {
+    const name = n.name.toLowerCase().trim();
+    return name === area || name.includes(area) || area.includes(name);
+  }) || null;
+}
+
+function filterByRange(alerts) {
   return alerts.filter(a => {
-    if (!a.timestamp) return false;
     const d = parseAlertDate(a.timestamp);
-    if (isNaN(d)) return false;
-    d.setUTCHours(0,0,0,0);
-    return d >= start && d <= end;
+    if (isNaN(d)) return true;
+    const day = new Date(d); day.setHours(0,0,0,0);
+    return day >= selStart && day <= selEnd;
   });
 }
 
 function renderAlertsTable() {
-  const filtered = filterAlertsByDateRange(allAlerts, selStart, selEnd);
-  const countEl = document.getElementById('alert-count');
+  const filtered = filterByRange(allAlerts);
+  const countEl  = document.getElementById('alert-count');
   if (countEl) countEl.textContent = `${filtered.length} of ${allAlerts.length}`;
-  
-  document.getElementById('alerts-table-body').innerHTML = filtered.map(a => {
-    const s = STATUS_STYLES[a.status_color] || STATUS_STYLES.blue;
-    const displayTime = (() => {
-      const d = parseAlertDate(a.timestamp);
-      const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const month = monthNames[d.getUTCMonth()];
-      const day = d.getUTCDate() - 1;
-      const hour = String(d.getUTCHours()).padStart(2,'0');
-      const min = String(d.getUTCMinutes()).padStart(2,'0');
-      return `${month} ${day}, ${hour}:${min}`;
-    })();
-    return `<tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
-      <td class="px-5 py-3 text-[13px] text-gray-800 font-medium">${a.type}</td>
-      <td class="px-5 py-3 text-[13px] text-gray-500">${a.sensor}</td>
+
+  const body = document.getElementById('alerts-table-body');
+  if (!filtered.length) {
+    body.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-[13px] text-gray-400">No alerts in selected range</td></tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map(a => {
+    const badge = getBadge(a);
+    const node  = findNode(a);
+    const d     = parseAlertDate(a.timestamp);
+    const time  = isNaN(d) ? (a.timestamp || '—') : d.toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    
+    const areaCell = node
+      ? `<a href="/dashboard/${node.id}" class="text-blue-600 text-[12px] font-medium hover:underline inline-flex items-center gap-1">${node.name} →</a>`
+      : (a.area ? `<span class="text-gray-500 text-[12px]">${a.area}</span>` : `<span class="text-gray-300 text-[12px]">—</span>`);
+
+    return `
+    <tr class="border-t border-gray-100 hover:bg-gray-50 transition-colors">
+      <td class="px-5 py-3 text-[13px] text-gray-800 font-medium">${a.type || '—'}</td>
+      <td class="px-5 py-3 text-[13px] text-gray-500">${a.sensor || '—'}</td>
       <td class="px-5 py-3">
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${s.bg} ${s.text}">
-          <span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>${a.status}
+        <span class="inline-flex items-center gap-[5px] px-[10px] py-[3px] rounded-full text-[11px] font-semibold" style="background:${badge.bg};color:${badge.text};">
+          <span style="width:5px;height:5px;border-radius:50%;background:${badge.dot};"></span>
+          ${a.status || '—'}
         </span>
       </td>
-      <td class="px-5 py-3 text-[13px] text-gray-400 font-mono">${displayTime}</td>
+      <td class="px-5 py-3 text-[13px] text-gray-400 font-mono">${time}</td>
+      <td class="px-5 py-3">${areaCell}</td>
       <td class="px-5 py-3">
         <button onclick="deleteAlert(${a.id})" class="px-3 py-1 text-[12px] font-medium text-red-500 bg-red-50 hover:bg-red-100 rounded-lg transition-colors cursor-pointer">Delete</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" class="px-5 py-4 text-center text-gray-400 text-[13px]">No alerts in selected range</td></tr>';
+  }).join('');
+}
+
+async function fetchNodes() {
+  try { nodesCache = await fetch(`${API_BASE}/nodes`).then(r => r.json()); }
+  catch(e) { nodesCache = []; }
 }
 
 async function fetchAlerts() {
-  try {
-    allAlerts = await fetch('http://localhost:8000/api/alerts').then(r=>r.json());
-    renderAlertsTable();
-  } catch {}
+  try { allAlerts = await fetch(`${API_BASE}/alerts`).then(r => r.json()); }
+  catch(e) {}
+  renderAlertsTable();
 }
 
 async function deleteAlert(id) {
   try {
-    const r = await fetch(`http://localhost:8000/api/alerts/${id}`, {method:'DELETE'});
-    if (r.ok) fetchAlerts();
-  } catch {}
+    await fetch(`${API_BASE}/alerts/${id}`, {method:'DELETE'});
+    allAlerts = allAlerts.filter(a => a.id !== id);
+    renderAlertsTable();
+    fetchAlertDays(); // Refresh calendar dots
+  } catch(e) {}
 }
 
-// ── Calendar ───────────────────────────────────────────────────────────────
-// Window: 60 days past → 5 days future. Default selection: today-10 → today.
-const TODAY     = new Date(); TODAY.setHours(0,0,0,0);
-const WIN_START = new Date(TODAY); WIN_START.setDate(WIN_START.getDate() - 60);
-const WIN_END   = new Date(TODAY); WIN_END.setDate(WIN_END.getDate() + 5);
+// ─────────────────────────────────────────────────────────────────────────────
+// CALENDAR STRIP
+// ─────────────────────────────────────────────────────────────────────────────
 
-function daysBetween(a, b) { return Math.round((b-a)/86400000); }
-function addDays(d, n)     { const r=new Date(d); r.setDate(r.getDate()+n); return r; }
-function toKey(d)           { return d.toISOString().slice(0,10); }
-function toUTCKey(d)        { const y = d.getUTCFullYear(); const m = String(d.getUTCMonth()+1).padStart(2,'0'); const day = String(d.getUTCDate()-1).padStart(2,'0'); return `${y}-${m}-${day}`; }
-function fmtShort(d)        { return d.toLocaleDateString('default',{month:'short',day:'numeric'}); }
-
-const TOTAL_DAYS = daysBetween(WIN_START, WIN_END) + 1; // 66 days
-
-let selStart = addDays(TODAY, -10);
-let selEnd   = new Date(TODAY);
-let alertDays = {};  // "YYYY-MM-DD" → color key
-
-// dragging state
-let dragging = null; // 'start' | 'end' | null
-let dragStartX = 0, dragStartDay = 0;
+let alertDays = {};
+let dragging  = null;
+let dragStartX = 0;
 
 async function fetchAlertDays() {
   try {
-    const alerts = await fetch('http://localhost:8000/api/alerts').then(r=>r.json());
+    const alerts = await fetch(`${API_BASE}/alerts`).then(r => r.json());
     alertDays = {};
     const RANK = ['red','orange','yellow','blue','green'];
     const HEX  = { red:'#ef4444', orange:'#f97316', yellow:'#eab308', blue:'#3b82f6', green:'#22c55e' };
     alerts.forEach(a => {
-      if (!a.timestamp) return;
-      const d = parseAlertDate(a.timestamp); if (isNaN(d)) return;
-      const key = toUTCKey(d);
-      const c   = a.status_color;
+      const d = parseAlertDate(a.timestamp);
+      if (isNaN(d)) return;
+      const key = localKey(d);
+      const c   = a.status_color || 'blue';
       if (!alertDays[key] || RANK.indexOf(c) < RANK.indexOf(alertDays[key]))
         alertDays[key] = HEX[c] || '#6b7280';
     });
-  } catch {}
+  } catch(e) {}
   renderCalendar();
 }
 
 function renderCalendar() {
-  const strip = document.getElementById('cal-strip');
-  // Update title
-  const now = new Date(); now.setHours(0,0,0,0);
-  const dayName = now.toLocaleString('default',{weekday:'long'});
-  const monName = now.toLocaleString('default',{month:'long'});
-  document.getElementById('cal-title').textContent = `${dayName} ${now.getDate()}, ${monName} ${now.getFullYear()}`;
+  const dayName = TODAY.toLocaleString('default', {weekday:'long'});
+  const monName = TODAY.toLocaleString('default', {month:'long'});
+  document.getElementById('cal-title').textContent = `${dayName} ${TODAY.getDate()}, ${monName} ${TODAY.getFullYear()}`;
 
-  // Range label
   const rl = document.getElementById('cal-range-label');
   const cl = document.getElementById('cal-clear');
   rl.textContent = `${fmtShort(selStart)} – ${fmtShort(selEnd)}`;
   rl.classList.remove('hidden');
 
-  const defaultStart = toKey(addDays(TODAY,-10));
-  const defaultEnd   = toKey(TODAY);
-  const isDefault = toKey(selStart)===defaultStart && toKey(selEnd)===defaultEnd;
+  const isDefault = localKey(selStart) === localKey(addDays(TODAY,-10)) && localKey(selEnd) === localKey(TODAY);
   isDefault ? cl.classList.add('hidden') : cl.classList.remove('hidden');
 
+  const strip = document.getElementById('cal-strip');
   strip.innerHTML = '';
-
-  // Build day elements
   const dayEls = [];
-  for (let i=0; i<TOTAL_DAYS; i++) {
-    const date     = addDays(WIN_START, i);
-    const key      = toKey(date);
-    const isToday  = key === toKey(TODAY);
-    const isWE     = [5,6].includes(date.getDay());
-    const dotColor = alertDays[key] || null;
-    const inSel    = date >= selStart && date <= selEnd;
-    const isSelS   = toKey(date) === toKey(selStart);
-    const isSelE   = toKey(date) === toKey(selEnd);
-    const isFuture = date > TODAY;
+
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const date    = addDays(WIN_START, i);
+    const key     = localKey(date);
+    const isToday = key === localKey(TODAY);
+    const isWE    = [0, 6].includes(date.getDay());
+    const dot     = alertDays[key] || null;
+    const isFut   = date > TODAY;
+
+    const inSel  = date >= selStart && date <= selEnd;
+    const isSelS = localKey(date) === localKey(selStart);
+    const isSelE = localKey(date) === localKey(selEnd);
 
     const wrap = document.createElement('div');
     wrap.dataset.idx = i;
-    wrap.style.cssText = `flex:0 0 calc(100%/${TOTAL_DAYS});min-width:22px;text-align:center;cursor:pointer;position:relative;padding:1px 0;user-select:none;`;
+    // Increased min-width to prevent clipping when days are close
+    wrap.style.cssText = `flex:0 0 calc(100%/${TOTAL_DAYS});min-width:26px;text-align:center;cursor:pointer;position:relative;user-select:none;z-index:20;height:32px;`;
 
-    // Range band
-    if (inSel && !isSelS && !isSelE) wrap.style.background = '#eff6ff';
-    if (isSelS && !isSelE) wrap.style.background = 'linear-gradient(to right,transparent 50%,#eff6ff 50%)';
-    if (isSelE && !isSelS) wrap.style.background = 'linear-gradient(to left,transparent 50%,#eff6ff 50%)';
-    if (isSelS && isSelE)  wrap.style.background = 'transparent';
+    const numBg  = isToday ? '#111827' : (isSelS||isSelE) ? '#2563eb' : 'transparent';
+    const numClr = (isToday||isSelS||isSelE) ? '#fff' : isFut ? '#d1d5db' : isWE ? '#ef4444' : '#374151';
+    const numFw  = (isToday||isSelS||isSelE) ? '600' : '400';
 
-    // Number circle
-    const numBg    = isToday ? '#111827' : (isSelS||isSelE) ? '#2563eb' : 'transparent';
-    const numColor = isToday||(isSelS||isSelE) ? '#fff' : isFuture ? '#d1d5db' : isWE ? '#ef4444' : '#374151';
+    // Interval Bar logic moved to numWrap to restrict height
+    let intervalStyle = '';
+    if (inSel && !isSelS && !isSelE)   intervalStyle = 'background:#eff6ff;';
+    if (isSelS && !isSelE)             intervalStyle = 'background:linear-gradient(to right,transparent 50%,#eff6ff 50%);';
+    if (isSelE && !isSelS)             intervalStyle = 'background:linear-gradient(to left,transparent 50%,#eff6ff 50%);';
 
-    wrap.innerHTML = `
-      <div class="cal-num" style="width:22px;height:22px;border-radius:50%;background:${numBg};color:${numColor};font-size:11px;font-weight:${isToday||(isSelS||isSelE)?'600':'400'};display:flex;align-items:center;justify-content:center;margin:0 auto;">${date.getDate()}</div>
-      <div style="width:4px;height:4px;border-radius:50%;margin:2px auto 0;background:${dotColor||'transparent'};"></div>`;
-
-    // Show month label on 1st of month
-    if (date.getDate()===1) {
+    if (date.getDate() === 1) {
       const ml = document.createElement('div');
-      ml.style.cssText = 'position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:600;color:#9ca3af;white-space:nowrap;';
-      ml.textContent = date.toLocaleString('default',{month:'short'});
+      ml.style.cssText = 'position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:600;color:#9ca3af;white-space:nowrap;pointer-events:none;';
+      ml.textContent = date.toLocaleString('default', {month:'short'});
       wrap.appendChild(ml);
     }
+
+    wrap.innerHTML += `
+      <div class="num-wrap" style="height:22px;${intervalStyle}position:relative;">
+        <div class="cal-num" style="width:22px;height:22px;border-radius:50%;background:${numBg};color:${numClr};font-size:11px;font-weight:${numFw};display:flex;align-items:center;justify-content:center;margin:0 auto;transition:background .1s;position:relative;z-index:30;box-sizing:border-box;">${date.getDate()}</div>
+      </div>
+      <div style="width:4px;height:4px;border-radius:50%;margin:1px auto 0;background:${dot||'transparent'};"></div>`;
+
+    wrap.addEventListener('click', () => {
+      const d2 = addDays(WIN_START, i);
+      const ds = Math.abs(daysBetween(d2, selStart));
+      const de = Math.abs(daysBetween(d2, selEnd));
+      if (ds <= de) { if (d2 <= selEnd)   selStart = d2; }
+      else          { if (d2 >= selStart) selEnd   = d2; }
+      renderCalendar();
+      renderAlertsTable();
+    });
 
     dayEls.push(wrap);
     strip.appendChild(wrap);
   }
 
-  // Drag handle overlays on selStart and selEnd
-  const addHandle = (side) => {
-    const idx   = side==='start' ? daysBetween(WIN_START, selStart) : daysBetween(WIN_START, selEnd);
-    const el    = dayEls[idx];
+  ['start', 'end'].forEach(side => {
+    const idx = side === 'start' ? daysBetween(WIN_START, selStart) : daysBetween(WIN_START, selEnd);
+    const el = dayEls[idx];
     if (!el) return;
     const h = document.createElement('div');
-    h.style.cssText = `position:absolute;top:0;${side==='start'?'left':'right'}:0;width:16px;height:100%;cursor:ew-resize;z-index:10;`;
-    h.dataset.handle = side;
-    h.onmousedown = h.ontouchstart = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      dragging = side;
-      dragStartX = (e.touches?e.touches[0]:e).clientX;
-      dragStartDay = idx;
-    };
+    h.style.cssText = `position:absolute;top:0;left:0;width:100%;height:22px;cursor:ew-resize;z-index:40;`;
+    h.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); dragging = side; dragStartX = e.clientX; });
     el.appendChild(h);
-  };
-  addHandle('start');
-  addHandle('end');
-
-  // Scroll so today is centered (only if not currently dragging)
-  if (!dragging) {
-    const todayIdx = daysBetween(WIN_START, TODAY);
-    const todayEl  = dayEls[todayIdx];
-    if (todayEl) setTimeout(()=>todayEl.scrollIntoView({inline:'center',behavior:'smooth'}),60);
-  }
+  });
 }
 
-// Mouse/touch drag handlers
-function getDayWidth() {
-  const strip = document.getElementById('cal-strip');
-  return strip.scrollWidth / TOTAL_DAYS;
-}
-
-function onDragMove(e) {
+function onMove(clientX) {
   if (!dragging) return;
-  const x = (e.touches?e.touches[0]:e).clientX;
-  const delta = Math.round((x - dragStartX) / getDayWidth());
-  if (delta === 0) return;
-  dragStartX += delta * getDayWidth();
+  const strip = document.getElementById('cal-strip');
+  const dayPx = strip.scrollWidth / TOTAL_DAYS;
+  const delta = Math.round((clientX - dragStartX) / dayPx);
+  if (!delta) return;
+  dragStartX += delta * dayPx;
   if (dragging === 'start') {
-    const newStart = addDays(selStart, delta);
-    if (newStart >= WIN_START && newStart < selEnd) { selStart = newStart; renderCalendar(); renderAlertsTable(); }
+    const ns = addDays(selStart, delta);
+    if (ns >= WIN_START && ns < selEnd) { selStart = ns; renderCalendar(); renderAlertsTable(); }
   } else {
-    const newEnd = addDays(selEnd, delta);
-    if (newEnd <= WIN_END && newEnd > selStart) { selEnd = newEnd; renderCalendar(); renderAlertsTable(); }
+    const ne = addDays(selEnd, delta);
+    if (ne <= WIN_END && ne > selStart) { selEnd = ne; renderCalendar(); renderAlertsTable(); }
   }
 }
 
-function onDragEnd() { dragging = null; }
-
-document.addEventListener('mousemove', onDragMove);
-document.addEventListener('touchmove', onDragMove, {passive:false});
-document.addEventListener('mouseup', onDragEnd);
-document.addEventListener('touchend', onDragEnd);
-
-// Click on day to set nearest endpoint
-document.getElementById('cal-strip').addEventListener('click', e => {
-  const dayEl = e.target.closest('[data-idx]');
-  if (!dayEl || e.target.dataset.handle) return;
-  const idx  = parseInt(dayEl.dataset.idx);
-  const date = addDays(WIN_START, idx);
-  const distToStart = Math.abs(daysBetween(date, selStart));
-  const distToEnd   = Math.abs(daysBetween(date, selEnd));
-  if (distToStart <= distToEnd) { if (date < selEnd)  selStart = date; }
-  else                          { if (date > selStart) selEnd   = date; }
-  renderCalendar();
-  renderAlertsTable();
-});
-
+document.addEventListener('mousemove', e => onMove(e.clientX));
+document.addEventListener('mouseup', () => { dragging = null; });
 document.getElementById('cal-clear').onclick = () => {
   selStart = addDays(TODAY, -10);
-  selEnd   = new Date(TODAY);
+  selEnd = new Date(TODAY);
   renderCalendar();
   renderAlertsTable();
 };
 
-// ── Boot ───────────────────────────────────────────────────────────────────
-fetchUser();
-fetchStats();
-fetchAlerts();
-fetchAlertDays();
-setInterval(()=>{ fetchStats(); fetchAlerts(); }, 5000);
-setInterval(fetchAlertDays, 30000);
+// ─────────────────────────────────────────────────────────────────────────────
+// INITIALIZE
+// ─────────────────────────────────────────────────────────────────────────────
+
+(async () => {
+  await fetchUser();
+  await fetchStats();
+  await fetchNodes();
+  await fetchAlerts();
+  await fetchAlertDays();
+  
+  // Center calendar on today
+  const strip = document.getElementById('cal-strip');
+  const todayIdx = daysBetween(WIN_START, TODAY);
+  const scrollPos = (todayIdx * (strip.scrollWidth / TOTAL_DAYS)) - (strip.clientWidth / 2);
+  strip.scrollLeft = scrollPos;
+})();
+
+setInterval(() => { fetchStats(); fetchAlerts(); }, 5000);
 </script>
 </body>
 </html>

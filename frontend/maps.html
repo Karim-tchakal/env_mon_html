@@ -65,7 +65,7 @@
 
     <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Monitoring</p>
     <a href="/alerts" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
-    <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
+    <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
     <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📡 Sensors</a>
     <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📊 Reports</a>
 
@@ -168,14 +168,9 @@
 </div>
 
 <script>
-const MOCK = [
-  {id:1, name:'Station A', lat:36.752887, lng:3.042048, status:'predicting fire', icon:'🔥'},
-  {id:2, name:'Station B', lat:36.753887, lng:3.052048, status:'fire!!!',          icon:'🚨'},
-  {id:3, name:'Station C', lat:36.754887, lng:3.062048, status:'alert',            icon:'⚠️'},
-  {id:4, name:'Station D', lat:36.755887, lng:3.072048, status:'warning',          icon:'⚡'},
-  {id:5, name:'Station E', lat:36.756887, lng:3.082048, status:'incident',         icon:'❗'},
-];
 
+// Changed to relative path for multi-user browser support
+const API_BASE     = '/api';
 const COLORS       = {fire:'#fecaca', alert:'#fef08a', warning:'#bfdbfe', normal:'#bbf7d0', incident:'#e9d5ff'};
 const DOTS         = {fire:'#ef4444', alert:'#ca8a04', warning:'#3b82f6', normal:'#16a34a', incident:'#a855f7'};
 const STATUS_ICONS = {normal:'✅', warning:'⚡', alert:'⚠️', 'predicting fire':'🔥', incident:'❗'};
@@ -262,8 +257,12 @@ let newIds = new Set(); // ids that are brand new this cycle
 async function load() {
   const prevIds = new Set(Object.keys(prevNodeMap).map(Number));
   let fresh;
-  try { const r=await fetch('http://localhost:8000/api/nodes'); if(!r.ok) throw 0; fresh=await r.json(); }
-  catch { fresh=MOCK; }
+  try { 
+    const r = await fetch(`${API_BASE}/nodes`); 
+    if(!r.ok) throw 0; 
+    fresh = await r.json(); 
+  }
+  catch { fresh = []; } // MOCK removed to rely on live backend
 
   // Detect new nodes and status changes
   newIds = new Set();
@@ -318,7 +317,7 @@ filterMenu.querySelectorAll('input').forEach(i => i.onchange = render);
 // ── Search ─────────────────────────────────────────────────────────────────
 const searchInput   = document.getElementById('search-input');
 const searchResults = document.getElementById('search-results');
-const searchWrap    = document.getElementById('search-wrap'); // Selector for logic
+const searchWrap    = document.getElementById('search-wrap');
 
 function closeSearch() {
   searchInput.value = '';
@@ -373,7 +372,7 @@ function enterAddMode() {
   addBtn.classList.add('border-green-400', 'text-green-600');
   addBtn.classList.remove('border-gray-200', 'text-gray-700');
   addHint.classList.remove('hidden');
-  searchWrap.classList.add('hidden'); // Logic added
+  searchWrap.classList.add('hidden');
   mapEl.style.cursor = 'crosshair';
 }
 
@@ -382,7 +381,7 @@ function exitAddMode() {
   addBtn.classList.remove('border-green-400', 'text-green-600');
   addBtn.classList.add('border-gray-200', 'text-gray-700');
   addHint.classList.add('hidden');
-  searchWrap.classList.remove('hidden'); // Logic added
+  searchWrap.classList.remove('hidden');
   mapEl.style.cursor = '';
 }
 
@@ -424,7 +423,7 @@ document.getElementById('saveNode').onclick = async () => {
   const payload = { name, lat, lng, status, icon: STATUS_ICONS[status] || '📍' };
 
   try {
-    const r = await fetch('http://localhost:8000/api/nodes', {
+    const r = await fetch(`${API_BASE}/nodes`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(payload)
