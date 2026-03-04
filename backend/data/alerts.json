@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "type": "Overheat",
+    "sensor": "Sensor #12 - Boiler A",
+    "status": "New",
+    "status_color": "blue",
+    "timestamp": "2026-02-27T09:43:00Z"
+  },
+  {
+    "id": 2,
+    "type": "Smoke",
+    "sensor": "Sensor #3 - Lab B",
+    "status": "Critical",
+    "status_color": "red",
+    "timestamp": "2026-05-27T08:12:00Z"
+  }
+]

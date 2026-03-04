@@ -1,0 +1,75 @@
+[
+  {
+    "id": 1,
+    "name": "Station A",
+    "lat": 36.752887,
+    "lng": 3.042048,
+    "status": "predicting fire",
+    "icon": "\ud83d\udd25"
+  },
+  {
+    "id": 2,
+    "name": "Station B",
+    "lat": 36.753887,
+    "lng": 3.052048,
+    "status": "fire!!!",
+    "icon": "\ud83d\udea8"
+  },
+  {
+    "id": 3,
+    "name": "Station C",
+    "lat": 36.754887,
+    "lng": 3.062048,
+    "status": "alert",
+    "icon": "\u26a0\ufe0f"
+  },
+  {
+    "id": 4,
+    "name": "Station D",
+    "lat": 36.755887,
+    "lng": 3.072048,
+    "status": "warning",
+    "icon": "\u26a1"
+  },
+  {
+    "id": 5,
+    "name": "Station E",
+    "lat": 36.756887,
+    "lng": 3.082048,
+    "status": "incident",
+    "icon": "\u2757"
+  },
+  {
+    "id": 6,
+    "name": "Node A",
+    "lat": 40.7128,
+    "lng": -4.006,
+    "status": "alert",
+    "icon": "\ud83d\udd25"
+  },
+  {
+    "id": 7,
+    "name": "Node B",
+    "lat": 40.7138,
+    "lng": -4.001,
+    "status": "normal",
+    "icon": "\u2705"
+  },
+  {
+    "id": 8,
+    "name": "New",
+    "lat": 40.229717,
+    "lng": -2.416992,
+    "status": "normal",
+    "icon": "\u2705"
+  },
+  {
+    "id": 9,
+    "name": "new2",
+    "lat": 38.480332,
+    "lng": -1.087646,
+    "status": "normal",
+    "icon": "\u2705",
+    "color": null
+  }
+]

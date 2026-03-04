@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hackathon Maps</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'DM Sans', sans-serif; }
+  #map { width: 100%; height: 100%; }
+  #sidebar { transition: width .25s ease, min-width .25s ease, opacity .2s ease; }
+  #sidebar.closed { width: 0 !important; min-width: 0 !important; opacity: 0; pointer-events: none; }
+  .leaflet-control-zoom { border: none !important; box-shadow: none !important; display: flex !important; flex-direction: column !important; gap: 6px !important; margin: 0 !important; }
+  .leaflet-control-zoom a { width: 36px !important; height: 36px !important; line-height: 34px !important; background: white !important; color: #1a1d23 !important; border: 1px solid #e2e6ec !important; border-radius: 10px !important; box-shadow: 0 2px 8px rgba(0,0,0,.10) !important; font-size: 18px !important; margin: 0 !important; text-align: center !important; }
+  .leaflet-control-zoom a:hover { border-color: #2563eb !important; color: #2563eb !important; }
+  .leaflet-bar a:first-child, .leaflet-bar a:last-child { border-radius: 10px !important; }
+  .leaflet-control-attribution { font-size: 9px !important; }
+  .leaflet-popup-content-wrapper { border-radius: 12px !important; box-shadow: 0 4px 16px rgba(0,0,0,.12) !important; border: 1px solid #e2e6ec !important; padding: 0 !important; overflow: hidden; }
+  .leaflet-popup-content { margin: 0 !important; width: auto !important; }
+  .leaflet-popup-tip-container { display: none; }
+
+  /* Ripple effect for new nodes */
+  @keyframes ripple {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    100% { transform: scale(3.5); opacity: 0; }
+  }
+  .ripple-ring {
+    position: absolute;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    top: 0; left: 0;
+    pointer-events: none;
+    animation: ripple 1.4s ease-out infinite;
+  }
+
+  /* Flashing marker for fire/alert */
+  @keyframes markerFlash {
+    0%, 100% { box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+    50%       { box-shadow: 0 0 0 6px rgba(239,68,68,.25), 0 2px 6px rgba(0,0,0,.12); }
+  }
+  .marker-flash { animation: markerFlash 1.2s ease-in-out infinite; }
+
+  /* Live badge flash red on status change */
+  @keyframes badgeAlert {
+    0%,100% { background:white;       color:#16a34a; border-color:#e2e6ec; }
+    40%     { background:#fef2f2;     color:#dc2626; border-color:#fca5a5; }
+  }
+  .badge-alert { animation: badgeAlert 0.8s ease-in-out 3; }
+</style>
+</head>
+<body class="flex h-screen overflow-hidden bg-gray-100 text-gray-900">
+
+<aside id="sidebar" class="w-56 min-w-[220px] bg-white border-r border-gray-200 flex flex-col overflow-hidden">
+  <div class="flex items-center gap-2 px-5 py-6 border-b border-gray-200">
+    <div class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></div>
+    <span class="text-[17px] font-semibold whitespace-nowrap">Hackathon </span>
+  </div>
+  <nav class="flex-1 p-2 overflow-y-auto">
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-3 pb-1">Overview</p>
+    <a href="/" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⬡ Dashboard</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Monitoring</p>
+    <a href="/alerts" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔔 Alerts</a>
+    <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚡ Incidents</a>
+    <a href="/sensors" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📡 Sensors</a>
+    <a href="/reports" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">📊 Reports</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Explore</p>
+    <a href="/maps" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] bg-blue-50 text-blue-600 font-medium">🗺 Maps</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">Intelligence</p>
+    <a href="/ai" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🤖 AI Assistant</a>
+
+    <p class="text-[10px] font-semibold uppercase tracking-widest text-gray-400 px-2 pt-4 pb-1">System</p>
+    <a href="/admin" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">⚙ Administration</a>
+    <a href="/settings" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] text-gray-500 hover:bg-gray-100 hover:text-gray-800 transition-colors">🔧 Settings</a>
+  </nav>
+  <div class="p-2 border-t border-gray-200">
+    <a href="/logout" class="flex items-center gap-2 px-3 py-2 rounded-lg text-[13px] font-medium text-red-500 hover:bg-red-50 transition-colors">↩ Logout</a>
+  </div>
+</aside>
+
+<div class="flex-1 relative">
+  <div id="map"></div>
+
+  <div id="add-hint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[400] bg-green-600 text-white text-[12px] font-semibold px-4 py-2 rounded-xl shadow-md flex items-center gap-2 whitespace-nowrap">
+    📍 Click on the map to place a new node —
+    <button id="cancelAdd" class="underline cursor-pointer">Cancel</button>
+  </div>
+
+  <div id="add-modal" class="hidden absolute inset-0 z-[500] flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 w-80 overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-[14px] font-semibold text-gray-900">New Node</h3>
+        <button id="closeModal" class="text-gray-400 hover:text-gray-600 text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 flex flex-col gap-3">
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1 block">Name</label>
+          <input id="node-name" type="text" placeholder="e.g. Station F" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-blue-400">
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1 block">Latitude</label>
+            <input id="node-lat" type="number" step="any" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] font-mono focus:outline-none focus:border-blue-400">
+          </div>
+          <div class="flex-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1 block">Longitude</label>
+            <input id="node-lng" type="number" step="any" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] font-mono focus:outline-none focus:border-blue-400">
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1 block">Status</label>
+          <select id="node-status" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-[13px] focus:outline-none focus:border-blue-400">
+            <option value="normal">✅ Normal</option>
+            <option value="warning">⚡ Warning</option>
+            <option value="alert">⚠️ Alert</option>
+            <option value="predicting fire">🔥 Predicting Fire</option>
+            <option value="incident">❗ Incident</option>
+          </select>
+        </div>
+        <p id="modal-error" class="hidden text-[12px] text-red-500"></p>
+      </div>
+      <div class="px-5 pb-5 flex gap-2">
+        <button id="cancelModal" class="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-[13px] font-medium text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">Cancel</button>
+        <button id="saveNode" class="flex-1 px-4 py-2 rounded-lg bg-blue-600 text-white text-[13px] font-semibold hover:bg-blue-700 transition-colors cursor-pointer">Add Node</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute top-3 left-3 z-[400] flex flex-col gap-1.5">
+    <button id="toggleBtn" class="w-9 h-9 bg-white border border-gray-200 rounded-xl shadow-sm flex items-center justify-center text-gray-700 hover:border-blue-500 hover:text-blue-600 transition-colors text-base cursor-pointer">☰</button>
+    <button id="addBtn" title="Add new node" class="w-9 h-9 bg-white border border-gray-200 rounded-xl shadow-sm flex items-center justify-center text-gray-700 hover:border-green-500 hover:text-green-600 transition-colors text-lg cursor-pointer">📍</button>
+    <div id="zoom-wrap"></div>
+  </div>
+
+  <div id="search-wrap" class="absolute top-3 left-1/2 -translate-x-1/2 z-[400] w-64">
+    <div class="relative">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[13px]">🔍</span>
+      <input id="search-input" type="text" placeholder="Search stations…"
+        class="w-full h-9 pl-8 pr-3 bg-white border border-gray-200 rounded-xl shadow-sm text-[13px] text-gray-700 placeholder-gray-400 focus:outline-none focus:border-blue-400 transition-colors">
+    </div>
+    <div id="search-results" class="hidden mt-1 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"></div>
+  </div>
+
+  <div id="live-badge" class="absolute top-3 right-3 z-[400] flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl shadow-sm px-3 h-9 text-[11px] font-semibold text-green-600 transition-colors duration-300">
+    <div id="live-dot" class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+    Live
+  </div>
+
+  <div class="absolute bottom-4 right-4 z-[400] flex flex-col items-end gap-2">
+    <div id="filter-wrap" class="relative">
+      <div id="filter-menu" class="hidden absolute bottom-11 right-0 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5 flex flex-col gap-0.5 min-w-[160px]">
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"><input type="checkbox" value="fire" checked class="accent-blue-600 w-3.5 h-3.5"> 🔥 Fire</label>
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"><input type="checkbox" value="alert" checked class="accent-blue-600 w-3.5 h-3.5"> ⚠️ Alert</label>
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"><input type="checkbox" value="warning" checked class="accent-blue-600 w-3.5 h-3.5"> ⚡ Warning</label>
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"><input type="checkbox" value="normal" checked class="accent-blue-600 w-3.5 h-3.5"> ✅ Normal</label>
+        <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"><input type="checkbox" value="incident" checked class="accent-blue-600 w-3.5 h-3.5"> ❗ Incident</label>
+      </div>
+      <button id="filterBtn" class="flex items-center gap-2 bg-white border border-gray-200 rounded-xl shadow-sm px-4 h-9 text-[12px] font-medium text-gray-700 hover:border-blue-500 hover:text-blue-600 transition-colors cursor-pointer">⚙ Filter</button>
+    </div>
+    <button id="fitBtn" class="w-9 h-9 bg-blue-600 border border-blue-600 rounded-xl shadow-md flex items-center justify-center text-white text-lg hover:bg-blue-700 transition-colors cursor-pointer">⤢</button>
+  </div>
+</div>
+
+<script>
+const MOCK = [
+  {id:1, name:'Station A', lat:36.752887, lng:3.042048, status:'predicting fire', icon:'🔥'},
+  {id:2, name:'Station B', lat:36.753887, lng:3.052048, status:'fire!!!',          icon:'🚨'},
+  {id:3, name:'Station C', lat:36.754887, lng:3.062048, status:'alert',            icon:'⚠️'},
+  {id:4, name:'Station D', lat:36.755887, lng:3.072048, status:'warning',          icon:'⚡'},
+  {id:5, name:'Station E', lat:36.756887, lng:3.082048, status:'incident',         icon:'❗'},
+];
+
+const COLORS       = {fire:'#fecaca', alert:'#fef08a', warning:'#bfdbfe', normal:'#bbf7d0', incident:'#e9d5ff'};
+const DOTS         = {fire:'#ef4444', alert:'#ca8a04', warning:'#3b82f6', normal:'#16a34a', incident:'#a855f7'};
+const STATUS_ICONS = {normal:'✅', warning:'⚡', alert:'⚠️', 'predicting fire':'🔥', incident:'❗'};
+const ZOOM_THRESHOLD = 13;
+
+const getColor = n => { const s=(n.status||'').toLowerCase(); const k=Object.keys(COLORS).find(k=>s.includes(k)); return k?COLORS[k]:'#f3f4f6'; };
+const getDot   = n => { const s=(n.status||'').toLowerCase(); const k=Object.keys(DOTS).find(k=>s.includes(k)); return k?DOTS[k]:'#6b7280'; };
+
+// Map
+const map = L.map('map', {zoomControl:false});
+L.tileLayer('https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png', {
+  attribution: '© <a href="https://stadiamaps.com/">Stadia Maps</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom:20, minZoom:0, updateWhenIdle:false, updateWhenZooming:false, keepBuffer:6
+}).addTo(map);
+
+L.control.zoom({position:'topleft'}).addTo(map);
+document.getElementById('zoom-wrap').appendChild(document.querySelector('.leaflet-control-zoom'));
+
+const layer = L.layerGroup().addTo(map);
+let nodes = [];
+
+const activeFilters = () => [...document.querySelectorAll('#filter-menu input:checked')].map(i=>i.value);
+const matches = n => { const s=(n.status||'').toLowerCase(); return activeFilters().some(f=>s.includes(f)); };
+const zoomed  = () => map.getZoom() >= ZOOM_THRESHOLD;
+
+function render() {
+  layer.clearLayers();
+  nodes.filter(matches).forEach(n => {
+    const ll = [n.lat, n.lng];
+
+    const isHot   = ['fire','incident'].some(k => (n.status||'').toLowerCase().includes(k));
+    const isAlert = (n.status||'').toLowerCase().includes('alert');
+    const flashClass  = (isHot || isAlert) ? 'marker-flash' : '';
+    const rippleColor = isHot ? '#ef4444' : isAlert ? '#f97316' : '#3b82f6';
+    const isNew = newIds.has(n.id);
+
+    const m = L.marker(ll, { icon: L.divIcon({
+      className: '',
+      html: `<div style="position:relative;width:34px;height:34px;">
+        ${isNew ? `<div class="ripple-ring" style="color:${rippleColor}"></div>` : ''}
+        <div class="${flashClass}" style="width:34px;height:34px;border-radius:9px;background:${getColor(n)};display:flex;align-items:center;justify-content:center;font-size:17px;border:1.5px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;">${n.icon||'📍'}</div>
+      </div>`,
+      iconSize:[34,34], iconAnchor:[17,17]
+    })}).addTo(layer);
+
+    if (zoomed()) {
+      L.marker(ll, { icon: L.divIcon({
+        className: '',
+        html: `<div style="background:white;border:1px solid #e2e6ec;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500;font-family:'DM Sans',sans-serif;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.08);pointer-events:none;display:inline-block;transform:translateX(-50%);margin-top:8px;">${n.name}</div>`,
+        iconSize:[1,1], iconAnchor:[0,-34]
+      })}).addTo(layer);
+    }
+
+    m.on('click', () => {
+      if (!zoomed()) {
+        map.setView(ll, ZOOM_THRESHOLD + 1, {animate:true});
+      } else {
+        L.popup({closeButton:false, offset:[0,-6]})
+          .setLatLng(ll)
+          .setContent(`
+            <div style="padding:14px 16px;min-width:175px;font-family:'DM Sans',sans-serif;">
+              <div style="font-size:13px;font-weight:600;color:#1a1d23;margin-bottom:5px;">${n.name}</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#6b7280;margin-bottom:13px;">
+                <div style="width:7px;height:7px;border-radius:50%;background:${getDot(n)};flex-shrink:0;"></div>${n.status}
+              </div>
+              <a href="/dashboard/${n.id}" style="display:block;text-align:center;background:#2563eb;color:#fff;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:600;text-decoration:none;">Open Station →</a>
+            </div>
+          `).openOn(map);
+      }
+    });
+  });
+}
+
+map.on('zoomend', render);
+
+function fit() {
+  const pts = nodes.filter(matches).map(n=>[n.lat,n.lng]);
+  if (pts.length) map.fitBounds(pts, {padding:[60,60], animate:true});
+}
+
+let prevNodeMap = {};  // id -> status snapshot
+let newIds = new Set(); // ids that are brand new this cycle
+
+async function load() {
+  const prevIds = new Set(Object.keys(prevNodeMap).map(Number));
+  let fresh;
+  try { const r=await fetch('http://localhost:8000/api/nodes'); if(!r.ok) throw 0; fresh=await r.json(); }
+  catch { fresh=MOCK; }
+
+  // Detect new nodes and status changes
+  newIds = new Set();
+  let statusChanged = false;
+
+  fresh.forEach(n => {
+    if (n.id && !prevIds.has(n.id)) {
+      newIds.add(n.id); // brand new node
+    } else if (n.id && prevNodeMap[n.id] && prevNodeMap[n.id] !== n.status) {
+      statusChanged = true; // existing node changed status
+    }
+  });
+
+  // Flash live badge red if anything changed
+  if (statusChanged || newIds.size > 0) {
+    const badge = document.getElementById('live-badge');
+    badge.classList.remove('badge-alert');
+    void badge.offsetWidth; // reflow to restart animation
+    badge.classList.add('badge-alert');
+    badge.addEventListener('animationend', () => badge.classList.remove('badge-alert'), {once:true});
+  }
+
+  // Update snapshot
+  prevNodeMap = {};
+  fresh.forEach(n => { if(n.id) prevNodeMap[n.id] = n.status; });
+
+  nodes = fresh;
+  render();
+
+  // Clear newIds after a few seconds so ripple doesn't persist forever
+  if (newIds.size > 0) setTimeout(() => { newIds.clear(); render(); }, 4000);
+}
+
+// Sidebar toggle
+document.getElementById('toggleBtn').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('closed');
+  setTimeout(() => map.invalidateSize(), 260);
+};
+
+// Fit
+document.getElementById('fitBtn').onclick = fit;
+
+// Filter
+const filterBtn  = document.getElementById('filterBtn');
+const filterMenu = document.getElementById('filter-menu');
+filterBtn.onclick = e => { e.stopPropagation(); filterMenu.classList.toggle('hidden'); };
+document.addEventListener('click', () => filterMenu.classList.add('hidden'));
+filterMenu.addEventListener('click', e => e.stopPropagation());
+filterMenu.querySelectorAll('input').forEach(i => i.onchange = render);
+
+
+// ── Search ─────────────────────────────────────────────────────────────────
+const searchInput   = document.getElementById('search-input');
+const searchResults = document.getElementById('search-results');
+const searchWrap    = document.getElementById('search-wrap'); // Selector for logic
+
+function closeSearch() {
+  searchInput.value = '';
+  searchResults.classList.add('hidden');
+  searchResults.innerHTML = '';
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { searchResults.classList.add('hidden'); searchResults.innerHTML=''; return; }
+
+  const hits = nodes.filter(n => n.name.toLowerCase().includes(q) || (n.status||'').toLowerCase().includes(q));
+
+  if (!hits.length) {
+    searchResults.innerHTML = '<div class="px-4 py-3 text-[12px] text-gray-400">No results found</div>';
+    searchResults.classList.remove('hidden');
+    return;
+  }
+
+  searchResults.innerHTML = hits.map(n => `
+    <div class="search-item flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-0" data-lat="${n.lat}" data-lng="${n.lng}">
+      <span style="font-size:15px">${n.icon||'📍'}</span>
+      <div>
+        <div class="text-[13px] font-medium text-gray-800">${n.name}</div>
+        <div class="text-[11px] text-gray-400">${n.status}</div>
+      </div>
+    </div>
+  `).join('');
+  searchResults.classList.remove('hidden');
+
+  searchResults.querySelectorAll('.search-item').forEach(el => {
+    el.onclick = () => {
+      map.setView([parseFloat(el.dataset.lat), parseFloat(el.dataset.lng)], ZOOM_THRESHOLD + 1, {animate:true});
+      closeSearch();
+    };
+  });
+});
+
+searchInput.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
+document.addEventListener('click', e => { if (!document.getElementById('search-wrap').contains(e.target)) closeSearch(); });
+
+
+// ── Add node ───────────────────────────────────────────────────────────────
+const addBtn     = document.getElementById('addBtn');
+const addHint    = document.getElementById('add-hint');
+const addModal   = document.getElementById('add-modal');
+const mapEl      = document.getElementById('map');
+let addMode = false;
+
+function enterAddMode() {
+  addMode = true;
+  addBtn.classList.add('border-green-400', 'text-green-600');
+  addBtn.classList.remove('border-gray-200', 'text-gray-700');
+  addHint.classList.remove('hidden');
+  searchWrap.classList.add('hidden'); // Logic added
+  mapEl.style.cursor = 'crosshair';
+}
+
+function exitAddMode() {
+  addMode = false;
+  addBtn.classList.remove('border-green-400', 'text-green-600');
+  addBtn.classList.add('border-gray-200', 'text-gray-700');
+  addHint.classList.add('hidden');
+  searchWrap.classList.remove('hidden'); // Logic added
+  mapEl.style.cursor = '';
+}
+
+function openModal(latlng) {
+  document.getElementById('node-lat').value   = latlng.lat.toFixed(6);
+  document.getElementById('node-lng').value   = latlng.lng.toFixed(6);
+  document.getElementById('node-name').value  = '';
+  document.getElementById('node-status').value = 'normal';
+  document.getElementById('modal-error').classList.add('hidden');
+  addModal.classList.remove('hidden');
+  setTimeout(() => document.getElementById('node-name').focus(), 50);
+}
+
+function closeModalFn() {
+  addModal.classList.add('hidden');
+}
+
+addBtn.onclick = () => addMode ? exitAddMode() : enterAddMode();
+document.getElementById('cancelAdd').onclick   = exitAddMode;
+document.getElementById('closeModal').onclick   = closeModalFn;
+document.getElementById('cancelModal').onclick  = closeModalFn;
+
+map.on('click', e => {
+  if (!addMode) return;
+  exitAddMode();
+  openModal(e.latlng);
+});
+
+document.getElementById('saveNode').onclick = async () => {
+  const name   = document.getElementById('node-name').value.trim();
+  const lat    = parseFloat(document.getElementById('node-lat').value);
+  const lng    = parseFloat(document.getElementById('node-lng').value);
+  const status = document.getElementById('node-status').value;
+  const errEl  = document.getElementById('modal-error');
+
+  if (!name)            { errEl.textContent = 'Please enter a name.';   errEl.classList.remove('hidden'); return; }
+  if (isNaN(lat)||isNaN(lng)) { errEl.textContent = 'Invalid coordinates.'; errEl.classList.remove('hidden'); return; }
+
+  const payload = { name, lat, lng, status, icon: STATUS_ICONS[status] || '📍' };
+
+  try {
+    const r = await fetch('http://localhost:8000/api/nodes', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error(`Server error ${r.status}`);
+    closeModalFn();
+    await load();
+  } catch(err) {
+    errEl.textContent = 'Failed to save: ' + err.message;
+    errEl.classList.remove('hidden');
+  }
+};
+
+load().then(fit);
+setInterval(load, 2000);
+</script>
+</body>
+</html>
